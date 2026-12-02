@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090a0c" id="themeColorMeta">
-<meta name="description" content="Pulse 在线节拍器：Web Audio 精确调度，支持 20–300 BPM、1–16 拍、11 种细分、Swing 律动、首拍重音、Tap Tempo、倒计时与演奏大屏模式。">
+<meta name="description" content="Pulse 在线节拍器：Web Audio 精确调度，支持 20–300 BPM、1–16 拍、11 种细分、Swing 律动、自定义重音、可命名预设、Tap Tempo、倒计时与演奏大屏模式。">
 <title>Pulse 节拍器 · 精确 BPM 与节奏细分</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111318'/%3E%3Cpath d='M32 13 19 50h26L32 13Z' fill='%23f2a35c'/%3E%3Ccircle cx='32' cy='44' r='4.5' fill='%23111318'/%3E%3C/svg%3E">
 <script>
@@ -1824,6 +1824,396 @@
     font-size: 8px;
   }
 
+
+  /* ------------------------------------------------------------------
+     Saved presets
+     ------------------------------------------------------------------ */
+  .preset-section {
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .preset-heading {
+    display: flex;
+    margin-bottom: 15px;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .preset-title {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .preset-title h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 620;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .preset-title p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 9.5px;
+    line-height: 1.45;
+  }
+
+  .preset-save-toggle {
+    display: inline-flex;
+    height: 38px;
+    padding: 0 13px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  }
+
+  .preset-save-toggle:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .preset-save-toggle:active {
+    transform: scale(0.98);
+  }
+
+  .preset-save-toggle svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .preset-form {
+    margin: 0 0 15px;
+    padding: 13px;
+    border: 1px solid rgba(242, 163, 92, 0.42);
+    border-radius: 13px;
+    background: var(--accent-soft);
+    animation: presetFormIn 160ms ease-out;
+  }
+
+  [data-theme="light"] .preset-form {
+    border-color: rgba(199, 111, 40, 0.4);
+  }
+
+  @keyframes presetFormIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .preset-form[hidden],
+  .preset-empty[hidden],
+  .preset-form-error[hidden] {
+    display: none;
+  }
+
+  .preset-form-head {
+    display: flex;
+    margin-bottom: 9px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .preset-form-title {
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .preset-form-summary {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 8.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preset-form-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .preset-name-input {
+    height: 37px;
+    min-width: 0;
+    padding: 0 11px;
+    flex: 1 1 210px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    outline: 0;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+  }
+
+  .preset-name-input::placeholder {
+    color: var(--dim);
+  }
+
+  .preset-name-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .preset-form-actions {
+    display: flex;
+    margin-left: auto;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .preset-cancel,
+  .preset-submit {
+    height: 37px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .preset-cancel {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .preset-cancel:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  .preset-submit {
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .preset-submit:hover {
+    background: var(--accent-hot);
+  }
+
+  .preset-form-error {
+    margin: 8px 0 0;
+    color: var(--danger);
+    font-size: 9.5px;
+    line-height: 1.4;
+  }
+
+  .preset-empty {
+    display: flex;
+    padding: 16px;
+    align-items: center;
+    gap: 11px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.012);
+    color: var(--muted);
+  }
+
+  .preset-empty-icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--cell);
+    color: var(--accent);
+  }
+
+  .preset-empty-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .preset-empty strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .preset-empty > div span {
+    color: var(--dim);
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  .preset-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 7px;
+  }
+
+  .preset-card {
+    display: flex;
+    min-width: 0;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--cell);
+    overflow: hidden;
+    transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+  }
+
+  .preset-card:hover {
+    border-color: var(--line-strong);
+    background: var(--cell-hover);
+    transform: translateY(-1px);
+  }
+
+  .preset-load {
+    display: flex;
+    min-width: 0;
+    padding: 10px 10px 9px 12px;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+  }
+
+  .preset-load:hover .preset-name {
+    color: var(--accent);
+  }
+
+  .preset-name {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 150ms ease;
+  }
+
+  .preset-meta {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 8.5px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preset-detail {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: var(--dim);
+    font-size: 8px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preset-actions {
+    display: flex;
+    padding: 4px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    border-left: 1px solid var(--line);
+  }
+
+  .preset-action {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--dim);
+    transition: color 130ms ease, background 130ms ease;
+  }
+
+  .preset-action svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .preset-action:hover {
+    background: var(--cell-hover);
+    color: var(--text);
+  }
+
+  .preset-action.delete:hover,
+  .preset-action.delete.is-confirming {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  @media (max-width: 640px) {
+    .preset-heading {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preset-save-toggle {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .preset-form-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .preset-form-summary {
+      max-width: 100%;
+    }
+
+    .preset-form-actions {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .preset-cancel,
+    .preset-submit {
+      flex: 1;
+    }
+
+    .preset-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .page-footer {
     display: flex;
     padding: 18px 8px 0;
@@ -3118,6 +3508,49 @@
           </div>
         </section>
       </div>
+
+
+      <div class="preset-section">
+        <div class="preset-heading">
+          <div class="preset-title">
+            <span class="eyebrow"><span class="eyebrow-line"></span><span>预设 · PRESETS</span></span>
+            <h3>我的节奏预设</h3>
+            <p>保存速度、拍号、细分、重音和音色，一键取回。最多保存 30 个。</p>
+          </div>
+          <button class="preset-save-toggle" id="presetSaveToggle" type="button" aria-expanded="false" aria-controls="presetForm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            <span>保存当前</span>
+          </button>
+        </div>
+
+        <form class="preset-form" id="presetForm" novalidate hidden>
+          <div class="preset-form-head">
+            <strong class="preset-form-title" id="presetFormTitle">命名这个预设</strong>
+            <span class="preset-form-summary" id="presetFormSummary">120 BPM · 4 拍 · 八分</span>
+          </div>
+          <div class="preset-form-row">
+            <label class="sr-only" for="presetNameInput">预设名称</label>
+            <input class="preset-name-input" id="presetNameInput" type="text" maxlength="40" autocomplete="off" placeholder="例如：每日常规 120">
+            <div class="preset-form-actions">
+              <button class="preset-cancel" id="presetCancel" type="button">取消</button>
+              <button class="preset-submit" type="submit">保存预设</button>
+            </div>
+          </div>
+          <p class="preset-form-error" id="presetFormError" role="alert" hidden></p>
+        </form>
+
+        <div class="preset-empty" id="presetEmpty">
+          <span class="preset-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.6L6 21V4.5Z"></path><path d="M9 7h6"></path></svg>
+          </span>
+          <div>
+            <strong>还没有自定义预设</strong>
+            <span>调好 BPM 和节奏后，点击「保存当前」创建第一个。</span>
+          </div>
+        </div>
+
+        <div class="preset-list" id="presetList" role="list" aria-label="已保存的节奏预设"></div>
+      </div>
     </section>
 
     <footer class="page-footer">
@@ -3141,13 +3574,18 @@
   const MIN_BEATS = 1;
   const MAX_BEATS = 16;
   const LOOKAHEAD = 0.12;
+  const MIN_SCHEDULE_LEAD = 0.01;
   const SCHEDULE_INTERVAL = 25;
   const TIMER_RING_CIRCUMFERENCE = 2 * Math.PI * 18;
+  const PRESET_KEY = 'pulse-presets-v1';
+  const MAX_PRESETS = 30;
+  const PRESET_NAME_MAX = 40;
   const DIVISION_NAMES = [
     '四分', '八分', '三连音', '十六分', '五连音', '六连音',
     '七连音', '三十二分', '九连音', '十连音', '十一连音'
   ];
   const SOUNDS = ['classic', 'wood', 'electronic', 'tick'];
+  const SOUND_NAMES = { classic: '经典', wood: '木质', electronic: '电子', tick: '滴答' };
   const TEMPO_MARKS = [
     { max: 20, name: 'Larghissimo', zh: '极慢板' },
     { max: 40, name: 'Grave', zh: '庄板' },
@@ -3210,6 +3648,15 @@
     volumeOutput: $('#volumeOutput'),
     timerOptions: $('#timerOptions'),
     themeColorMeta: $('#themeColorMeta'),
+    presetSaveToggle: $('#presetSaveToggle'),
+    presetForm: $('#presetForm'),
+    presetFormTitle: $('#presetFormTitle'),
+    presetFormSummary: $('#presetFormSummary'),
+    presetNameInput: $('#presetNameInput'),
+    presetCancel: $('#presetCancel'),
+    presetFormError: $('#presetFormError'),
+    presetEmpty: $('#presetEmpty'),
+    presetList: $('#presetList'),
     toast: $('#toast')
   };
 
@@ -3285,6 +3732,8 @@
   let subIndex = 0;
   let absoluteBeat = 0;
   let currentOffsets = [0];
+  let activeBeatDuration = 60 / state.bpm;
+  let lastVisualBeatDuration = 60 / state.bpm;
   let stopAtTime = null;
   let visualQueue = [];
   let lastVisual = null;
@@ -3295,6 +3744,8 @@
   let pendulumSettleFrame = null;
   let lastBeatAudioTime = 0;
   let debugTicks = [];
+  let schedulerResyncs = 0;
+  let schedulerDroppedTicks = 0;
   let toastTimeout = null;
   let saveTimeout = null;
   let tapResetTimeout = null;
@@ -3302,7 +3753,16 @@
   let taps = [];
   let wakeLock = null;
   let mutedVolume = 0.75;
+  let presets = readPresets();
+  let editingPresetId = null;
+  let pendingPresetDelete = null;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const PRESET_ICONS = {
+    pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"></path><path d="m13.8 6.4 3.8 3.8"></path></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l.8 12.2A1.8 1.8 0 0 0 9.6 21h4.8a1.8 1.8 0 0 0 1.8-1.8L17 7"></path><path d="M10 11v6M14 11v6"></path></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.2 4.2L19 6.5"></path></svg>'
+  };
 
   /* ------------------------------------------------------------------
      Persistence & small UI helpers
@@ -3358,6 +3818,332 @@
     return Math.pow(clamp(value, 0, 1), 1.55) * 0.9;
   }
 
+
+  /* ------------------------------------------------------------------
+     Saved presets
+     ------------------------------------------------------------------ */
+  function createPresetId() {
+    return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function normalizePreset(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = typeof raw.name === 'string'
+      ? raw.name.trim().replace(/\s+/g, ' ').slice(0, PRESET_NAME_MAX)
+      : '';
+    if (!name) return null;
+
+    const beats = clamp(toInt(raw.beats, 4), MIN_BEATS, MAX_BEATS);
+    const subdivision = clamp(toInt(raw.subdivision, 2), 1, 11);
+    const swing = Boolean(raw.swing) && subdivision % 2 === 0;
+    let accents = Array.isArray(raw.accents)
+      ? raw.accents.slice(0, beats).map(Boolean)
+      : [true, ...Array(Math.max(0, beats - 1)).fill(false)];
+    while (accents.length < beats) accents.push(false);
+
+    const createdAt = Number(raw.createdAt);
+    const updatedAt = Number(raw.updatedAt);
+
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id : createPresetId(),
+      name,
+      bpm: clamp(toInt(raw.bpm, 120), MIN_BPM, MAX_BPM),
+      beats,
+      subdivision,
+      swing,
+      accents,
+      sound: SOUNDS.includes(raw.sound) ? raw.sound : 'classic',
+      createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
+      updatedAt: Number.isFinite(updatedAt) ? updatedAt : Date.now()
+    };
+  }
+
+  function readPresets() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PRESET_KEY) || '[]');
+      if (!Array.isArray(saved)) return [];
+      const seen = new Set();
+      return saved
+        .slice(0, MAX_PRESETS)
+        .map(normalizePreset)
+        .filter(preset => {
+          if (!preset || seen.has(preset.id)) return false;
+          seen.add(preset.id);
+          return true;
+        });
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function persistPresets() {
+    try {
+      localStorage.setItem(PRESET_KEY, JSON.stringify(presets));
+      return true;
+    } catch (error) {
+      showToast('预设保存失败，请检查浏览器存储权限。');
+      return false;
+    }
+  }
+
+  function currentPresetSnapshot() {
+    return {
+      bpm: state.bpm,
+      beats: state.beats,
+      subdivision: state.subdivision,
+      swing: state.swing && state.subdivision % 2 === 0,
+      accents: state.accents.slice(0, state.beats).map(Boolean),
+      sound: state.sound
+    };
+  }
+
+  function formatPresetMeta(preset) {
+    const parts = [`${preset.bpm} BPM`, `${preset.beats} 拍`, divisionName(preset.subdivision)];
+    if (preset.swing) parts.push('Swing');
+    return parts.join(' · ');
+  }
+
+  function formatPresetDetail(preset) {
+    const accentCount = preset.accents.filter(Boolean).length;
+    let accentText = '无重音';
+    if (accentCount === 1 && preset.accents[0]) {
+      accentText = '首拍重音';
+    } else if (accentCount > 0) {
+      accentText = `${accentCount} 个重音`;
+    }
+    return `${accentText} · ${SOUND_NAMES[preset.sound] || '经典'}音色`;
+  }
+
+  function formatCurrentPreset() {
+    return `${state.bpm} BPM · ${state.beats} 拍 · ${divisionName(state.subdivision)}${state.swing ? ' · Swing' : ''}`;
+  }
+
+  function defaultPresetName() {
+    const base = formatCurrentPreset();
+    const taken = new Set(presets.map(preset => preset.name.toLowerCase()));
+    let candidate = base;
+    let index = 2;
+    while (taken.has(candidate.toLowerCase()) && index < 1000) {
+      candidate = `${base} ${index}`;
+      index += 1;
+    }
+    return candidate.slice(0, PRESET_NAME_MAX);
+  }
+
+  function showPresetFormError(message) {
+    dom.presetFormError.textContent = message;
+    dom.presetFormError.hidden = false;
+    dom.presetNameInput.focus();
+    dom.presetNameInput.select();
+  }
+
+  function openPresetForm(presetId = null) {
+    resetPresetDeleteConfirm();
+    const preset = presetId ? presets.find(item => item.id === presetId) : null;
+    editingPresetId = preset ? preset.id : null;
+
+    dom.presetForm.hidden = false;
+    dom.presetSaveToggle.setAttribute('aria-expanded', 'true');
+    dom.presetFormError.hidden = true;
+    dom.presetFormError.textContent = '';
+    dom.presetFormTitle.textContent = preset ? '重命名这个预设' : '命名这个预设';
+    dom.presetFormSummary.textContent = preset
+      ? `${formatPresetMeta(preset)} · ${formatPresetDetail(preset)}`
+      : formatCurrentPreset();
+    dom.presetNameInput.value = preset ? preset.name : defaultPresetName();
+    const submit = dom.presetForm.querySelector('.preset-submit');
+    if (submit) submit.textContent = preset ? '更新名称' : '保存预设';
+
+    window.requestAnimationFrame(() => {
+      dom.presetNameInput.focus();
+      dom.presetNameInput.select();
+      dom.presetForm.scrollIntoView({
+        block: 'nearest',
+        behavior: reduceMotion.matches ? 'auto' : 'smooth'
+      });
+    });
+  }
+
+  function closePresetForm() {
+    dom.presetForm.hidden = true;
+    dom.presetSaveToggle.setAttribute('aria-expanded', 'false');
+    dom.presetFormError.hidden = true;
+    dom.presetFormError.textContent = '';
+    editingPresetId = null;
+  }
+
+  function resetPresetDeleteConfirm() {
+    if (!pendingPresetDelete) return;
+    const pending = pendingPresetDelete;
+    pendingPresetDelete = null;
+    window.clearTimeout(pending.timer);
+    if (pending.button && pending.button.isConnected) {
+      pending.button.classList.remove('is-confirming');
+      pending.button.innerHTML = PRESET_ICONS.trash;
+      pending.button.title = '删除预设';
+      pending.button.setAttribute('aria-label', `删除预设「${pending.name}」`);
+    }
+  }
+
+  function handlePresetDelete(preset, button) {
+    if (pendingPresetDelete &&
+        pendingPresetDelete.id === preset.id &&
+        pendingPresetDelete.button === button) {
+      resetPresetDeleteConfirm();
+      presets = presets.filter(item => item.id !== preset.id);
+      persistPresets();
+      if (editingPresetId === preset.id) closePresetForm();
+      renderPresets();
+      showToast(`已删除预设「${preset.name}」`);
+      return;
+    }
+
+    resetPresetDeleteConfirm();
+    button.classList.add('is-confirming');
+    button.innerHTML = PRESET_ICONS.check;
+    button.title = '再次点击确认删除';
+    button.setAttribute('aria-label', `确认删除预设「${preset.name}」`);
+    const timer = window.setTimeout(() => resetPresetDeleteConfirm(), 3000);
+    pendingPresetDelete = { id: preset.id, button, name: preset.name, timer };
+    showToast(`再次点击删除「${preset.name}」`);
+  }
+
+  function makePresetAction(label, icon) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'preset-action';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = icon;
+    return button;
+  }
+
+  function renderPresets() {
+    renderPresetEmptyState();
+    resetPresetDeleteConfirm();
+    dom.presetList.replaceChildren();
+    if (!presets.length) return;
+
+    const fragment = document.createDocumentFragment();
+    presets.forEach(preset => {
+      const card = document.createElement('article');
+      card.className = 'preset-card';
+      card.setAttribute('role', 'listitem');
+      card.dataset.presetId = preset.id;
+
+      const load = document.createElement('button');
+      load.type = 'button';
+      load.className = 'preset-load';
+      load.title = `载入预设「${preset.name}」`;
+      load.setAttribute('aria-label', `载入预设「${preset.name}」，${formatPresetMeta(preset)}`);
+
+      const name = document.createElement('span');
+      name.className = 'preset-name';
+      name.textContent = preset.name;
+
+      const meta = document.createElement('span');
+      meta.className = 'preset-meta';
+      meta.textContent = formatPresetMeta(preset);
+
+      const detail = document.createElement('span');
+      detail.className = 'preset-detail';
+      detail.textContent = formatPresetDetail(preset);
+
+      load.append(name, meta, detail);
+      load.addEventListener('click', () => applyPreset(preset.id));
+
+      const actions = document.createElement('div');
+      actions.className = 'preset-actions';
+
+      const rename = makePresetAction(`重命名预设「${preset.name}」`, PRESET_ICONS.pencil);
+      rename.addEventListener('click', () => openPresetForm(preset.id));
+
+      const remove = makePresetAction(`删除预设「${preset.name}」`, PRESET_ICONS.trash);
+      remove.classList.add('delete');
+      remove.addEventListener('click', () => handlePresetDelete(preset, remove));
+
+      actions.append(rename, remove);
+      card.append(load, actions);
+      fragment.append(card);
+    });
+
+    dom.presetList.append(fragment);
+  }
+
+  function renderPresetEmptyState() {
+    dom.presetEmpty.hidden = presets.length > 0;
+  }
+
+  function applyPreset(presetId) {
+    const preset = presets.find(item => item.id === presetId);
+    if (!preset) return;
+    resetPresetDeleteConfirm();
+
+    state.bpm = preset.bpm;
+    state.beats = preset.beats;
+    state.subdivision = preset.subdivision;
+    state.swing = preset.swing && preset.subdivision % 2 === 0;
+    state.accents = preset.accents.slice(0, preset.beats);
+    while (state.accents.length < preset.beats) state.accents.push(false);
+    state.sound = preset.sound;
+
+    updateBpmUI();
+    renderBeatRow();
+    renderDivisionButtons();
+    updateSwingUI();
+    updateAccentUI();
+    renderSoundButtons();
+    updateLabels();
+    persist();
+    closePresetForm();
+    showToast(`已载入预设「${preset.name}」`);
+  }
+
+  function handlePresetSubmit(event) {
+    event.preventDefault();
+    const name = dom.presetNameInput.value.trim().replace(/\s+/g, ' ').slice(0, PRESET_NAME_MAX);
+    if (!name) {
+      showPresetFormError('请给预设起一个名字。');
+      return;
+    }
+
+    const duplicate = presets.find(preset =>
+      preset.id !== editingPresetId && preset.name.toLowerCase() === name.toLowerCase()
+    );
+    if (duplicate) {
+      showPresetFormError('已有同名预设，请换一个名称。');
+      return;
+    }
+
+    if (editingPresetId) {
+      const preset = presets.find(item => item.id === editingPresetId);
+      if (!preset) {
+        closePresetForm();
+        return;
+      }
+      preset.name = name;
+      preset.updatedAt = Date.now();
+      persistPresets();
+      renderPresets();
+      closePresetForm();
+      showToast(`预设已重命名为「${name}」`);
+      return;
+    }
+
+    presets.unshift({
+      id: createPresetId(),
+      name,
+      ...currentPresetSnapshot(),
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    });
+    if (presets.length > MAX_PRESETS) presets.length = MAX_PRESETS;
+    persistPresets();
+    renderPresets();
+    closePresetForm();
+    showToast(`预设「${name}」已保存`);
+  }
+
   /* ------------------------------------------------------------------
      Audio engine
      ------------------------------------------------------------------ */
@@ -3410,7 +4196,7 @@
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), time + 0.0025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.012, decay));
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.006, decay));
     return gain;
   }
 
@@ -3473,8 +4259,14 @@
     source.start(time, 0, Math.min(duration + 0.03, 0.2));
   }
 
-  function playClickAt(time, level, sound, bus) {
+  function playClickAt(time, level, sound, bus, gapSeconds = 0.12) {
     if (!audioCtx || !bus) return;
+
+    // Keep every click's tail inside the gap before the next subdivision.
+    // This avoids overlapping oscillator tails at fast subdivisions, which can
+    // otherwise sound like extra clicks or phasey/comb-filtered artifacts.
+    const gate = clamp(gapSeconds * 0.68, 0.008, 0.085);
+    const cap = duration => Math.min(duration, gate);
 
     const isAccent = level === 'accent';
     const isMain = level === 'beat';
@@ -3486,11 +4278,11 @@
         type: 'sine',
         frequency: base,
         endFrequency: base * 0.84,
-        duration: isSub ? 0.026 : 0.055,
+        duration: cap(isSub ? 0.026 : 0.055),
         peak: (isAccent ? 0.44 : isMain ? 0.3 : 0.13)
       });
       scheduleNoise(bus, time, {
-        duration: 0.009,
+        duration: cap(0.009),
         peak: (isAccent ? 0.11 : isMain ? 0.075 : 0.035),
         filterType: 'highpass',
         filterFrequency: 4200
@@ -3501,18 +4293,18 @@
         type: 'sine',
         frequency: base,
         endFrequency: base * 0.58,
-        duration: isSub ? 0.04 : 0.07,
+        duration: cap(isSub ? 0.04 : 0.07),
         peak: (isAccent ? 0.48 : isMain ? 0.33 : 0.14)
       });
       scheduleTone(bus, time, {
         type: 'triangle',
         frequency: base * 2.3,
         endFrequency: base * 1.8,
-        duration: 0.022,
+        duration: cap(0.022),
         peak: (isAccent ? 0.11 : isMain ? 0.075 : 0.035)
       });
       scheduleNoise(bus, time, {
-        duration: 0.024,
+        duration: cap(0.024),
         peak: (isAccent ? 0.12 : isMain ? 0.085 : 0.04),
         filterType: 'bandpass',
         filterFrequency: isAccent ? 2100 : 1700,
@@ -3524,20 +4316,20 @@
         type: 'triangle',
         frequency: base,
         endFrequency: base * 0.985,
-        duration: isSub ? 0.035 : 0.075,
+        duration: cap(isSub ? 0.035 : 0.075),
         peak: (isAccent ? 0.34 : isMain ? 0.24 : 0.1)
       });
       scheduleTone(bus, time, {
         type: 'sine',
         frequency: base * 2,
         endFrequency: base * 1.95,
-        duration: 0.025,
+        duration: cap(0.025),
         peak: (isAccent ? 0.1 : isMain ? 0.06 : 0.028)
       });
     } else {
       const base = isAccent ? 2500 : isMain ? 2050 : 1600;
       scheduleNoise(bus, time, {
-        duration: isSub ? 0.014 : 0.02,
+        duration: cap(isSub ? 0.014 : 0.02),
         peak: (isAccent ? 0.32 : isMain ? 0.23 : 0.11),
         filterType: 'bandpass',
         filterFrequency: base,
@@ -3548,21 +4340,10 @@
           type: 'sine',
           frequency: 2250,
           endFrequency: 1900,
-          duration: 0.025,
+          duration: cap(0.025),
           peak: 0.075
         });
       }
-    }
-
-    // Small level compensation keeps very fast subdivisions from getting lost.
-    if (isSub) {
-      scheduleTone(bus, time, {
-        type: 'sine',
-        frequency: 520,
-        endFrequency: 420,
-        duration: 0.012,
-        peak: 0.018
-      });
     }
 
   }
@@ -3651,10 +4432,81 @@
     }
   }
 
+  function resyncScheduler(minTime) {
+    if (!audioCtx || nextTickTime >= minTime) return false;
+
+    const now = audioCtx.currentTime;
+
+    if (stopAtTime !== null && stopAtTime <= minTime) {
+      stopMetronome('timer');
+      return true;
+    }
+
+    // If the scheduler was blocked for a while, skip whole beats in one step
+    // instead of iterating through every missed subdivision.
+    if (minTime - nextTickTime > activeBeatDuration * 2) {
+      const wholeBeats = Math.floor((minTime - beatStartTime) / activeBeatDuration);
+      if (wholeBeats > 1) {
+        const skip = wholeBeats - 1;
+        beatStartTime += skip * activeBeatDuration;
+        beatIndex = (beatIndex + skip) % state.beats;
+        absoluteBeat += skip;
+        subIndex = 0;
+        currentOffsets = getOffsets();
+        activeBeatDuration = 60 / state.bpm;
+        nextTickTime = beatStartTime;
+      }
+    }
+
+    let skipped = 0;
+    while (nextTickTime < minTime && skipped < 2048) {
+      if (stopAtTime !== null && nextTickTime >= stopAtTime) {
+        stopMetronome('timer');
+        return true;
+      }
+      advanceScheduler();
+      skipped += 1;
+    }
+
+    // Last-resort re-anchor. This can only happen after an extreme stall
+    // combined with a huge tempo range change; never schedule into the past.
+    if (nextTickTime < minTime) {
+      beatStartTime = now + MIN_SCHEDULE_LEAD;
+      nextTickTime = beatStartTime;
+      subIndex = 0;
+      currentOffsets = getOffsets();
+      activeBeatDuration = 60 / state.bpm;
+    }
+
+    if (skipped > 0) {
+      schedulerResyncs += 1;
+      schedulerDroppedTicks += skipped;
+      visualQueue = visualQueue.filter(event => event.time > now);
+      lastVisual = null;
+      lastBeatAudioTime = now;
+      lastVisualBeatDuration = activeBeatDuration;
+      pendulumDirection = absoluteBeat % 2 === 0 ? 1 : -1;
+    }
+
+    return false;
+  }
+
   function schedulerTick() {
     if (!isPlaying || !audioCtx) return;
 
-    const horizon = audioCtx.currentTime + LOOKAHEAD;
+    const now = audioCtx.currentTime;
+    if (stopAtTime !== null && now >= stopAtTime) {
+      stopMetronome('timer');
+      return;
+    }
+
+    const minTime = now + MIN_SCHEDULE_LEAD;
+
+    // Never schedule into the past. A stalled tab or a busy main thread must
+    // not release a burst of queued clicks all at once.
+    if (resyncScheduler(minTime)) return;
+
+    const horizon = now + LOOKAHEAD;
     let guard = 0;
 
     while (nextTickTime < horizon && guard < 600) {
@@ -3675,14 +4527,24 @@
     const level = isAccent ? 'accent' : isBeat ? 'beat' : 'sub';
     const sound = state.sound;
 
-    playClickAt(time, level, sound, activeBus);
+    // Time until the next scheduled click; used to gate the click tail.
+    let gapSeconds;
+    if (subIndex < currentOffsets.length - 1) {
+      gapSeconds = (currentOffsets[subIndex + 1] - currentOffsets[subIndex]) * activeBeatDuration;
+    } else {
+      gapSeconds = (1 + currentOffsets[0] - currentOffsets[subIndex]) * activeBeatDuration;
+    }
+
+    playClickAt(time, level, sound, activeBus, gapSeconds);
     debugTicks.push({
       time,
+      scheduledAt: audioCtx.currentTime,
       beat: beatIndex,
       sub: subIndex,
       level,
       totalSubs: currentOffsets.length,
-      bpm: state.bpm
+      bpm: state.bpm,
+      beatDuration: activeBeatDuration
     });
     if (debugTicks.length > 300) debugTicks.splice(0, debugTicks.length - 300);
 
@@ -3693,7 +4555,8 @@
         sub: subIndex,
         level,
         totalSubs: currentOffsets.length,
-        absoluteBeat
+        absoluteBeat,
+        beatDuration: activeBeatDuration
       });
       if (visualQueue.length > 220) visualQueue.splice(0, visualQueue.length - 220);
     }
@@ -3701,17 +4564,20 @@
 
   function advanceScheduler() {
     subIndex += 1;
-    const beatDuration = 60 / state.bpm;
 
     if (subIndex >= currentOffsets.length) {
       subIndex = 0;
       beatIndex = (beatIndex + 1) % state.beats;
       absoluteBeat += 1;
-      beatStartTime += beatDuration;
+      // The current beat keeps the tempo grid it started with. A new tempo
+      // takes effect on the next beat, so already scheduled ticks can never
+      // collide with newly computed ones.
+      beatStartTime += activeBeatDuration;
+      activeBeatDuration = 60 / state.bpm;
       currentOffsets = getOffsets();
       nextTickTime = beatStartTime;
     } else {
-      nextTickTime = beatStartTime + currentOffsets[subIndex] * beatDuration;
+      nextTickTime = beatStartTime + currentOffsets[subIndex] * activeBeatDuration;
     }
   }
 
@@ -3760,10 +4626,14 @@
     subIndex = 0;
     absoluteBeat = 0;
     currentOffsets = getOffsets();
+    activeBeatDuration = 60 / state.bpm;
+    lastVisualBeatDuration = activeBeatDuration;
     beatStartTime = audioCtx.currentTime + 0.12;
     nextTickTime = beatStartTime;
     stopAtTime = state.timer > 0 ? beatStartTime + state.timer * 60 : null;
     timerExpired = false;
+    schedulerResyncs = 0;
+    schedulerDroppedTicks = 0;
 
     debugTicks = [];
     cancelPendulumSettle();
@@ -3923,7 +4793,7 @@
 
   function updatePendulum(audioNow) {
     if (!dom.pendulumArm) return;
-    const beatDuration = 60 / state.bpm;
+    const beatDuration = Math.max(0.05, lastVisualBeatDuration || 60 / state.bpm);
     const elapsed = Math.max(0, audioNow - lastBeatAudioTime);
     const amplitude = reduceMotion.matches ? 10 : 27;
     const angle = pendulumDirection * amplitude * Math.cos((Math.PI * elapsed) / beatDuration);
@@ -3937,6 +4807,7 @@
     if (event.sub === 0) {
       pendulumDirection = event.absoluteBeat % 2 === 0 ? 1 : -1;
       lastBeatAudioTime = event.time;
+      lastVisualBeatDuration = event.beatDuration || (60 / state.bpm);
       dom.currentBeatDisplay.textContent = String(event.beat + 1);
       dom.beatTotalDisplay.textContent = `/ ${state.beats} 拍`;
       dom.modeReadout.textContent = event.level === 'accent'
@@ -4541,6 +5412,23 @@
     if (button) setTimer(button.dataset.timer);
   });
 
+  dom.presetSaveToggle.addEventListener('click', () => {
+    if (dom.presetForm.hidden) {
+      openPresetForm();
+    } else {
+      closePresetForm();
+    }
+  });
+  dom.presetCancel.addEventListener('click', closePresetForm);
+  dom.presetForm.addEventListener('submit', handlePresetSubmit);
+  dom.presetNameInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closePresetForm();
+    }
+  });
+
   dom.themeBtn.addEventListener('click', toggleTheme);
   dom.fullscreenBtn.addEventListener('click', togglePresentation);
   dom.presentationExit.addEventListener('click', exitPresentation);
@@ -4555,6 +5443,12 @@
       return;
     }
 
+    if (event.key === 'Escape' && !dom.presetForm.hidden) {
+      event.preventDefault();
+      closePresetForm();
+      return;
+    }
+
     const target = event.target;
     const tag = target && target.tagName ? target.tagName : '';
     const isTextEntry = tag === 'TEXTAREA' || tag === 'SELECT' ||
@@ -4563,6 +5457,9 @@
 
     if (event.code === 'Space' && !isTextEntry) {
       event.preventDefault();
+      // Ignore auto-repeat while the key is held down; otherwise a held space
+      // bar rapidly starts/stops the transport and can layer multiple buses.
+      if (event.repeat) return;
       togglePlay();
       return;
     }
@@ -4600,7 +5497,13 @@
       visualQueue = [];
       lastVisual = null;
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => { /* The scheduler will resume if possible. */ });
+        audioCtx.resume()
+          .then(() => { if (isPlaying) schedulerTick(); })
+          .catch(() => { /* The scheduler will resume if possible. */ });
+      } else {
+        // Run a scheduler pass immediately so a throttled background worker
+        // cannot leave a gap (or a backlog) after returning to the tab.
+        schedulerTick();
       }
       requestWakeLock();
     }
@@ -4628,6 +5531,7 @@
   renderBeatRow();
   renderTimerButtons();
   renderSoundButtons();
+  renderPresets();
   updateSwingUI();
   updateAccentUI();
   updateBpmUI();
@@ -4650,7 +5554,9 @@
         audioState: audioCtx ? audioCtx.state : 'uninitialized',
         audioTime: audioCtx ? audioCtx.currentTime : null,
         stopAtTime,
-        isPresenting: isPresenting()
+        isPresenting: isPresenting(),
+        schedulerResyncs,
+        schedulerDroppedTicks
       };
     },
     start: startMetronome,
@@ -4662,6 +5568,7 @@
     setTimer,
     enterPresentation,
     exitPresentation,
+    getPresets: () => presets.map(preset => ({ ...preset, accents: [...preset.accents] })),
     getTicks: () => debugTicks.map(tick => ({ ...tick })),
     getVisualQueue: () => visualQueue.map(item => ({ ...item }))
   };
